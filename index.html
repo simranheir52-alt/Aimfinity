@@ -2,9 +2,10 @@
 <html lang="pa"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aimfinity</title>
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0a1024">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#060b2a">
 <meta name="claude:search" content="Aimfinity is a demo goal tracker in Punjabi, Hindi and English. Sign up on your device, add future goals and move their progress. Dark navy and gold phone layout.">
 <style>
+@import url("https://fonts.googleapis.com/css2?family=Exo+2:wght@600;800&family=Noto+Sans+Gurmukhi:wght@600;800&family=Noto+Sans+Devanagari:wght@600;800&display=swap");
 :root{color-scheme:dark;--bg:#0a1024;--card:#141d38;--line:#2b375c;--text:#f4f6ff;--mute:#a9b2d0;--gold:#f8c146;--green:#38d67a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
@@ -20,7 +21,7 @@ input[type=range]{padding:0;border:0;accent-color:var(--green)}
 .del{width:auto;padding:4px 10px;background:none;color:var(--mute)}
 main{padding-bottom:90px}
 .hero{border-radius:20px;padding:18px;margin:12px 0;background:radial-gradient(circle at 85% 75%,#ffb347 0,#8a4b2f 14%,transparent 48%),linear-gradient(160deg,#0d1a3d,#243a6b)}
-.hero q{display:block;font:italic 700 1.4rem/1.3 Georgia,serif;margin-top:8px}
+.hero q{display:block;font-weight:800;font-size:1.35rem;line-height:1.4;margin-top:8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}
 .pic{width:100%;height:90px;object-fit:cover;border-radius:10px}
 .ico{font-size:2rem}
@@ -30,6 +31,28 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);b
 nav button{background:none;color:var(--mute);font-size:.72rem;font-weight:400;padding:6px 2px;margin:0;border-radius:0}nav button[aria-current=page]{color:var(--gold)}
 nav span{display:block;font-size:1.3rem}
 .big{font-size:2.6rem;font-weight:800;color:var(--gold)}
+:root{--bg:#060b2a;--card:#0f1a4d;--line:#2f47a8;--text:#f5f3ff;--mute:#a9b6ea;--gold:#f0b4a4;--green:#4fd8ff;--shine:linear-gradient(135deg,#ffe0d6,#e8a598 50%,#b76e79)}
+body{background:radial-gradient(ellipse at 50% -10%,#1f3fb8,transparent 60%),var(--bg);min-height:100vh;letter-spacing:.01em}
+h1,h2,q,.big{font-family:"Exo 2","Noto Sans Gurmukhi","Noto Sans Devanagari",system-ui,sans-serif}
+h1,.big{background:var(--shine);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:linear-gradient(160deg,#14235fcc,#0a1138cc);border-color:var(--line);border-radius:20px;padding:16px;box-shadow:0 10px 24px #0009,inset 0 1px 0 #4fd8ff33}
+.hero{border:1px solid #e8a59866;background:radial-gradient(circle at 90% 0,#e8a59855,transparent 55%),linear-gradient(160deg,#1b37a8,#0a1140);box-shadow:0 14px 30px #000a}
+button{background:var(--shine);color:#2a0f16;border-radius:999px;box-shadow:0 6px 16px #e8a59855}
+input,select{background:#0a1138;border-radius:14px}
+input:focus,select:focus{outline:2px solid var(--gold)}
+.row button{background:#0e1745;color:var(--mute);box-shadow:none}.row button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+.del{background:none;box-shadow:none;color:var(--mute)}
+.ico{width:52px;height:52px;display:grid;place-items:center;font-size:1.6rem;border-radius:50%;border:1px solid #e8a59866;background:#e8a59814;margin-bottom:8px}
+.bar{height:6px;background:#1c2a6b}.bar i{background:var(--shine)}
+input[type=range]{accent-color:var(--gold)}
+nav{background:#08103af2;border-top-color:#e8a59855}nav button{background:none;box-shadow:none}nav span{filter:grayscale(1) opacity(.6)}nav button[aria-current=page] span{filter:drop-shadow(0 0 6px #4fd8ff)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#4fd8ff12 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#4fd8ff12 1px,transparent 1px) 0 0/32px 32px}
+html{background:radial-gradient(ellipse at 50% -10%,#1f3fb8,transparent 60%) fixed,#060b2a}body{background:transparent}
+.card{border-color:#4f7dff66;box-shadow:0 0 18px #3d6bff33,inset 0 1px 0 #4fd8ff44}
+.hero{box-shadow:0 0 28px #3d6bff66}
+.bar i{box-shadow:0 0 8px #e8a598}
+.ico{box-shadow:0 0 12px #4fd8ff66;border-color:#4fd8ff88}
+.big{font-variant-numeric:tabular-nums}
 </style></head><body><main id="app"></main>
 <script>
 const T={
@@ -48,7 +71,7 @@ const avg=()=>S.goals.length?Math.round(S.goals.reduce((a,g)=>a+g.v,0)/S.goals.l
 const full=()=>S.goals.filter(g=>g.v==100).length;
 const title=(g,t)=>esc(g.k!=null?t.s[g.k]:g.t);
 const bar=(v,c)=>`<div class="bar" style="--c:${c||"var(--gold)"}"><i style="width:${v}%"></i></div>`;
-function state(v){const i=v==100?3:v>=70?2:v>30?1:0;return[i,["#4db8ff","#f8c146","#38d67a","#38d67a"][i]]}
+function state(v){const i=v==100?3:v>=70?2:v>30?1:0;return[i,["#4fd8ff","#e8a598","#7cf0c8","#7cf0c8"][i]]}
 function tile(g,t){const[i,c]=state(g.v);return`<div class="card">${g.img?`<img src="${g.img}" alt="" class="pic">`:`<div class="ico">${g.k!=null?IC[g.k]:"🎯"}</div>`}<b>${title(g,t)}</b>${bar(g.v,c)}<div class="top"><span class="chip" style="--c:${c}">${t.st[i]}</span><span>${g.v}%</span></div></div>`}
 const summary=t=>`<div class="card top"><div>🎯 ${t.all}<div class="big" id="avg">${avg()}%</div></div><div>🏆 ${t.done}<div class="big" id="dn">${full()}/${S.goals.length}</div></div></div>`;
 function page(t){const G=S.goals;
