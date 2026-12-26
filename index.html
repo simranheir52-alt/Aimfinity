@@ -59,14 +59,14 @@ function go(i){tab=i;armed=false;draw();scrollTo(0,0)}
 async function wipe(){if(!armed){armed=true;draw();return}try{await window.cloud.remove()}catch(e){$("m").textContent=T[S.lang].fail;return}S={lang:S.lang,user:null,goals:null};tab=0;armed=false;save();draw()}
 function draw(){
 const t=T[S.lang];document.documentElement.lang=S.lang;
-let h='<div class="row">'+[["pa","ਪੰਜਾਬੀ"],["hi","हिन्दी"],["en","English"]].map(l=>`<button aria-pressed="${S.lang==l[0]}" onclick="lang('${l[0]}')">${l[1]}</button>`).join("")+'</div><h1>Aimfinity ∞</h1>';
+let h='<div class="row">'+[["pa","ਪੰਜਾਬੀ"],["hi","हिन्दी"],["en","English"]].map(l=>`<button aria-pressed="${S.lang==l[0]}" onclick="setLang('${l[0]}')">${l[1]}</button>`).join("")+'</div><h1>Aimfinity ∞</h1>';
 if(!S.user){
 h+=`<p>${t.tag}</p><input id="n" placeholder="${t.name}"><input id="p" type="tel" placeholder="${t.phone}"><input id="c" placeholder="${t.country}"><select id="g"><option value="">${t.gender}</option>${t.g.map((x,i)=>`<option value="${i}">${x}</option>`).join("")}</select><p id="m" role="alert"></p><label><input type="checkbox" id="ok" style="width:auto"> ${t.ok}</label><button onclick="join()">${t.start}</button>`;
 }else{
 h+=page(t)+'<nav>'+["🏠","📋","📊","🏆","👤"].map((e,i)=>`<button ${tab==i?'aria-current="page"':''} onclick="go(${i})"><span>${e}</span>${t.nav[i]}</button>`).join("")+'</nav>';
 }
 $("app").innerHTML=h}
-function lang(l){S.lang=l;save();draw()}
+function setLang(l){S.lang=l;save();draw()}
 function join(){
 const n=$("n").value.trim(),p=$("p").value.trim(),c=$("c").value.trim(),g=$("g").value;
 if(!n||!c||!g||p.replace(/\D/g,"").length<7||!$("ok").checked){$("m").textContent=T[S.lang].bad;return}
