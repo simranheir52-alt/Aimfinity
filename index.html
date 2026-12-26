@@ -54,14 +54,14 @@ if(tab==0)return`<div class="hero"><p>${t.hi},</p><h1>${esc(S.user.n)}</h1><q>${
 if(tab==1)return`<h2>${t.my}</h2>`+(G.map((g,i)=>`<div class="card"><div class="top"><b>${title(g,t)}</b><button class="del" onclick="del(${i})">${t.del}</button></div><input type="range" step="5" value="${g.v}" aria-label="${title(g,t)}" oninput="move(${i},this)"><span>${g.v}%</span></div>`).join("")||`<p>${t.empty}</p>`)+`<input id="new" placeholder="${t.ph}"><button onclick="add()">${t.add}</button>`;
 if(tab==2)return summary(t)+G.map(g=>`<div>${title(g,t)} (${g.v}%)${bar(g.v,state(g.v)[1])}</div>`).join("");
 if(tab==3)return`<h2>${t.nav[3]}</h2>`+(G.filter(g=>g.v==100).map(g=>`<div class="card">🏆 ${title(g,t)}</div>`).join("")||`<p>${t.none}</p>`);
-const u=S.user;return`<div class="card"><h2>${esc(u.n)}</h2><p>${t.phone}: ${esc(u.p)}</p><p>${t.country}: ${esc(u.c)}</p><p>${t.gender}: ${t.g[u.g]}</p></div><p id="m" role="alert"></p><button onclick="wipe()">${armed?t.sure:t.wipe}</button>`}
+const u=S.user;return`<div class="card"><h2>${esc(u.n)}</h2><p>${t.phone}: ${esc(u.p)}</p><p>${t.country}: ${esc(u.c)}</p><p>${t.gender}: ${t.g[u.g]}</p></div><p id="m" role="alert"></p><p><a href="privacy.html" style="color:var(--gold)">Privacy Policy</a></p><button onclick="wipe()">${armed?t.sure:t.wipe}</button>`}
 function go(i){tab=i;armed=false;draw();scrollTo(0,0)}
 async function wipe(){if(!armed){armed=true;draw();return}try{await window.cloud.remove()}catch(e){$("m").textContent=T[S.lang].fail;return}S={lang:S.lang,user:null,goals:null};tab=0;armed=false;save();draw()}
 function draw(){
 const t=T[S.lang];document.documentElement.lang=S.lang;
 let h='<div class="row">'+[["pa","ਪੰਜਾਬੀ"],["hi","हिन्दी"],["en","English"]].map(l=>`<button aria-pressed="${S.lang==l[0]}" onclick="setLang('${l[0]}')">${l[1]}</button>`).join("")+'</div><h1>Aimfinity ∞</h1>';
 if(!S.user){
-h+=`<p>${t.tag}</p><input id="n" placeholder="${t.name}"><input id="p" type="tel" placeholder="${t.phone}"><input id="c" placeholder="${t.country}"><select id="g"><option value="">${t.gender}</option>${t.g.map((x,i)=>`<option value="${i}">${x}</option>`).join("")}</select><p id="m" role="alert"></p><label><input type="checkbox" id="ok" style="width:auto"> ${t.ok}</label><button onclick="join()">${t.start}</button>`;
+h+=`<p>${t.tag}</p><input id="n" placeholder="${t.name}"><input id="p" type="tel" placeholder="${t.phone}"><input id="c" placeholder="${t.country}"><select id="g"><option value="">${t.gender}</option>${t.g.map((x,i)=>`<option value="${i}">${x}</option>`).join("")}</select><p id="m" role="alert"></p><label><input type="checkbox" id="ok" style="width:auto"> ${t.ok}</label><p><a href="privacy.html" style="color:var(--gold)">Privacy Policy</a></p><button onclick="join()">${t.start}</button>`;
 }else{
 h+=page(t)+'<nav>'+["🏠","📋","📊","🏆","👤"].map((e,i)=>`<button ${tab==i?'aria-current="page"':''} onclick="go(${i})"><span>${e}</span>${t.nav[i]}</button>`).join("")+'</nav>';
 }
