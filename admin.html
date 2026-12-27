@@ -10,10 +10,12 @@ button{background:#e8a598;color:#2a0f16;font-weight:700;border:0}div.u{backgroun
 <input id="q" placeholder="Search name, number or country" hidden>
 <div id="list"></div>
 <script type="module">
+import{initializeAppCheck,ReCaptchaEnterpriseProvider}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,collection,getDocs}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyC3idjuEEf0VkvMV37HAR0XqTdFMsaKNDg",authDomain:"aimfinity-e55d8.firebaseapp.com",projectId:"aimfinity-e55d8",appId:"1:908818877968:web:5d3192bc86d41dd0dfc495"},"admin");
+initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider("6Lf8JlEuAAAAAOPQOR86AhxKN8an1yps8Ay6T-5v"),isTokenAutoRefreshEnabled:true});
 const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 const names=["Savings","Home","Car/bike","Business","World tour","Career","Family","Health"];
 let users=[];
