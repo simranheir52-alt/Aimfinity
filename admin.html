@@ -25,6 +25,7 @@ $("msg").textContent=shown.length+" users";
 $("list").replaceChildren(...shown.map(u=>{const d=document.createElement("div");d.className="u";
 const goals=(u.goals||[]).map(g=>(g.k!=null?names[g.k]:g.t)+" "+g.v+"%").join(", ");
 for(const x of [u.name,"Phone: "+(u.phone||"—"),u.country+" · "+u.gender+" · "+u.language,goals,"Updated: "+(u.updatedAt?u.updatedAt.toDate().toLocaleString():"—")]){const p=document.createElement("p");p.textContent=x;d.append(p)}
+if(String(u.photo).startsWith("data:image/")){const i=new Image();i.src=u.photo;i.alt="";i.width=i.height=80;i.style.borderRadius="50%";d.prepend(i)}
 return d}))}
 $("q").oninput=draw;
 $("in").onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>$("msg").textContent=e.code);
