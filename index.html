@@ -55,6 +55,7 @@ html{background:radial-gradient(ellipse at 50% -10%,#1f3fb8,transparent 60%) fix
 .big{font-variant-numeric:tabular-nums}
 .face{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 0 14px #4fd8ff66;display:grid;place-items:center;font-size:2rem}
 .agree{display:flex;gap:8px;justify-content:center;align-items:center;font-size:.85rem;color:var(--mute);margin:8px 0}.agree input{width:18px;height:18px;margin:0;flex:none}.agree a{color:var(--gold)}
+nav button{font-size:.62rem;min-width:0;overflow-wrap:anywhere;line-height:1.2}.task{display:flex;gap:10px;align-items:center;flex:1}.task input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--gold)}
 </style></head><body><main id="app"></main>
 <script>
 const T={
@@ -84,6 +85,7 @@ function money_total(t){const G=S.goals.filter(g=>g.need>0);if(!G.length)return"
 const summary=t=>money_total(t)+`<div class="card top"><div>🎯 ${t.all}<div class="big" id="avg">${avg()}%</div></div><div>🏆 ${t.done}<div class="big" id="dn">${full()}/${S.goals.length}</div></div></div>`;
 function page(t){const G=S.goals;
 if(tab==0)return`<div class="hero">${face()}<p>${t.hi},</p><h1>${esc(S.user.n)}</h1><q>${t.quote}</q></div>${summary(t)}<div class="card">${t.th.map(x=>`<p>✨ ${x}</p>`).join("")}</div><h2>${t.my}</h2><div class="grid">${G.map(g=>tile(g,t)).join("")}</div><div class="card">⭐ ${t.next}${bar(Math.min(100,Math.round(avg()/75*100)))}</div>`;
+if(tab==5)return taskPage(t);
 if(tab==1)return`<h2>${t.my}</h2><p>${t.priv}</p>`+(G.map((g,i)=>`<div class="card"><div class="top"><b>${title(g,t)}</b><button class="del" onclick="del(${i})">${t.del}</button></div><label>${t.need}<input type="number" min="0" inputmode="decimal" value="${g.need??""}" oninput="money(${i},'need',this)"></label><label>${t.have}<input type="number" min="0" inputmode="decimal" value="${g.have??""}" oninput="money(${i},'have',this)"></label><label>${t.date}<input type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" value="${g.date?g.date.split("-").reverse().join("/"):""}" oninput="setDate(${i},this)"></label><p id="m${i}">${monthly(g)}</p><label>${t.photo}<input type="file" accept="image/*" onchange="photo(${i},this)"></label>${g.img?`<img src="${g.img}" alt="" class="pic">`:""}<input type="range" id="r${i}" ${g.need>0?"disabled":""} value="${g.v}" aria-label="${title(g,t)}" oninput="move(${i},this)"><span id="v${i}">${g.v}%</span></div>`).join("")||`<p>${t.empty}</p>`)+`<input id="new" placeholder="${t.ph}"><button onclick="add()">${t.add}</button>`;
 if(tab==2)return summary(t)+G.map(g=>`<div>${title(g,t)} (${g.v}%)${bar(g.v,state(g.v)[1])}</div>`).join("");
 if(tab==3)return`<h2>${t.nav[3]}</h2>`+(G.filter(g=>g.v==100).map(g=>`<div class="card">🏆 ${title(g,t)}</div>`).join("")||`<p>${t.none}</p>`);
@@ -93,6 +95,16 @@ function tone(f,at,len,vol){try{ac=ac||new AudioContext();ac.resume();const o=ac
 function cheer(g){clearTimeout(ct);if(g.v<100){delete g.cheered;return}if(g.cheered)return;tone(1,0,.01,.001);ct=setTimeout(()=>{if(g.v<100)return;g.cheered=1;[523,659,784,1047].forEach((f,i)=>tone(f,i*.15,.4,.25));tone(1319,.6,.9,.2);save()},700)}
 function go(i){tone(900,0,.06,.15);tab=i;armed=false;draw();scrollTo(0,0)}
 async function wipe(){if(!armed){armed=true;draw();return}try{await window.cloud.remove()}catch(e){$("m").textContent=T[S.lang].fail;return}S={lang:S.lang,user:null,goals:null};tab=0;armed=false;save();draw()}
+const TK={"pa":"ਕੰਮ|ਕੰਮ ਲਿਖੋ|ਕੰਮ ਜੋੜੋ|ਹਾਲੇ ਕੋਈ ਕੰਮ ਨਹੀਂ।|ਦਿਨ ਬਾਕੀ|ਤਾਰੀਖ਼ ਲੰਘ ਗਈ","hi":"कार्य|कार्य लिखें|कार्य जोड़ें|अभी कोई कार्य नहीं।|दिन बाकी|तारीख निकल गई","en":"Tasks|Write a task|Add task|No tasks yet.|days left|Overdue","es":"Tareas|Escribe una tarea|Añadir tarea|Sin tareas aún.|días restantes|Vencida","fr":"Tâches|Écrivez une tâche|Ajouter|Aucune tâche.|jours restants|En retard","ar":"المهام|اكتب مهمة|أضف مهمة|لا مهام بعد.|يومًا متبقيًا|متأخرة","ur":"کام|کام لکھیں|کام شامل کریں|ابھی کوئی کام نہیں۔|دن باقی|تاریخ گزر گئی","bn":"কাজ|কাজ লিখুন|কাজ যোগ করুন|এখনও কোনো কাজ নেই।|দিন বাকি|সময় পেরিয়েছে","de":"Aufgaben|Aufgabe eingeben|Hinzufügen|Noch keine Aufgaben.|Tage übrig|Überfällig","pt":"Tarefas|Escreva uma tarefa|Adicionar|Sem tarefas ainda.|dias restantes|Atrasada","it":"Attività|Scrivi un’attività|Aggiungi|Nessuna attività.|giorni rimasti|Scaduta","ru":"Задачи|Новая задача|Добавить|Задач пока нет.|дн. осталось|Просрочено","zh":"任务|输入任务|添加任务|还没有任务。|天剩余|已逾期","ja":"タスク|タスクを入力|追加|タスクはまだありません。|日残り|期限切れ","ko":"할 일|할 일 입력|추가|할 일이 없습니다.|일 남음|기한 지남","id":"Tugas|Tulis tugas|Tambah tugas|Belum ada tugas.|hari lagi|Terlambat","mr":"कामे|काम लिहा|काम जोडा|अजून काम नाही.|दिवस बाकी|मुदत संपली","gu":"કામ|કામ લખો|કામ ઉમેરો|હજી કોઈ કામ નથી.|દિવસ બાકી|મુદત વીતી","ta":"பணிகள்|பணியை எழுதுங்கள்|பணி சேர்|பணிகள் இல்லை.|நாள் உள்ளது|காலம் கடந்தது","te":"పనులు|పని రాయండి|పని చేర్చు|ఇంకా పనులు లేవు.|రోజులు ఉన్నాయి|గడువు దాటింది"};
+const tk=()=>(TK[S.lang]||TK.en).split("|");
+const dmy=el=>{const d=el.value.replace(/\D/g,"").slice(0,8);el.value=[d.slice(0,2),d.slice(2,4),d.slice(4)].filter(Boolean).join("/")};
+const isoOf=v=>{const m=v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return null;const i=m[3]+"-"+m[2]+"-"+m[1],t=new Date(i);return !isNaN(t)&&t.toISOString().startsWith(i)?i:null};
+function taskPage(t){const x=tk(),now=new Date().setHours(0,0,0,0),L=S.tasks||[];
+return`<h2>✅ ${x[0]}</h2><input id="tn" maxlength="120" placeholder="${x[1]}"><input id="td" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" oninput="dmy(this)"><button onclick="addTask()">${x[2]}</button>`+(L.map((a,i)=>{const n=a.d?Math.round((new Date(a.d+"T00:00")-now)/864e5):null;
+return`<div class="card"><div class="top"><label class="task"><input type="checkbox" ${a.ok?"checked":""} onchange="tick(${i})"><b style="${a.ok?"text-decoration:line-through;opacity:.6":""}">${esc(a.n)}</b></label><button class="del" onclick="delTask(${i})">${t.del}</button></div>${a.d?`<p>📅 ${a.d.split("-").reverse().join("/")}${a.ok?"":n<0?` · <span style="color:#ff8a8a">${x[5]}</span>`:` · ${n} ${x[4]}`}</p>`:""}</div>`}).join("")||`<p>${x[3]}</p>`)}
+function addTask(){const n=$("tn").value.trim(),v=$("td").value,d=isoOf(v);if(!n)return;if(v&&!d){$("td").style.borderColor="#ff6b6b";return}S.tasks=S.tasks||[];S.tasks.push({n,d});S.tasks.sort((a,b)=>(a.d||"9").localeCompare(b.d||"9"));save();draw()}
+function tick(i){const a=S.tasks[i];a.ok=!a.ok;if(a.ok){tone(784,0,.25,.2);tone(1047,.12,.35,.2)}save();draw()}
+function delTask(i){S.tasks.splice(i,1);save();draw()}
 function draw(){
 const t=T[S.lang];document.documentElement.lang=S.lang;document.documentElement.dir=["ar","ur"].includes(S.lang)?"rtl":"ltr";
 let h='<select aria-label="Language" onchange="setLang(this.value)">'+[["pa", "ਪੰਜਾਬੀ"], ["hi", "हिन्दी"], ["en", "English"], ["es", "Español"], ["fr", "Français"], ["ar", "العربية"], ["ur", "اردو"], ["bn", "বাংলা"], ["mr", "मराठी"], ["gu", "ગુજરાતી"], ["ta", "தமிழ்"], ["te", "తెలుగు"], ["de", "Deutsch"], ["pt", "Português"], ["it", "Italiano"], ["ru", "Русский"], ["zh", "中文"], ["ja", "日本語"], ["ko", "한국어"], ["id", "Bahasa Indonesia"]].map(l=>`<option value="${l[0]}" ${S.lang==l[0]?"selected":""}>🌐 ${l[1]}</option>`).join("")+'</select><h1>Aimfinity ∞</h1>';
@@ -101,7 +113,7 @@ h+=`<p>${t.tag}</p><input id="n" placeholder="${t.name}"><input id="p" type="tel
 }else if(!okPhone(S.user.p)){
 h+=`<p>${t.need7}</p><input id="p" type="tel" placeholder="${t.phone}"><p id="m" role="alert"></p><button onclick="setPhone()">${t.ok7}</button>`;
 }else{
-h+=page(t)+'<nav>'+["🏠","📋","📊","🏆","👤"].map((e,i)=>`<button ${tab==i?'aria-current="page"':''} onclick="go(${i})"><span>${e}</span>${t.nav[i]}</button>`).join("")+'</nav>';
+h+=page(t)+'<nav>'+[["🏠",0],["📋",1],["✅",5],["📊",2],["🏆",3],["👤",4]].map(([e,i])=>`<button ${tab==i?'aria-current="page"':''} onclick="go(${i})"><span>${e}</span>${i==5?tk()[0]:t.nav[i]}</button>`).join("")+'</nav>';
 }
 $("app").innerHTML=h}
 function setLang(l){S.lang=l;save();draw()}
@@ -140,11 +152,11 @@ const user=async()=>{await auth.authStateReady();return auth.currentUser||(await
 let timer;
 const write=(S,u)=>setDoc(doc(db,"users",u.uid),{name:S.user.n,phone:S.user.p,country:S.user.c,gender:["Male","Female","Other","Prefer not to say"][S.user.g],language:S.lang,goals:S.goals.map(({need,have,date,img,cheered,...g})=>g),...(S.share&&S.avatar?{photo:S.avatar}:{}),updatedAt:serverTimestamp()});
 const G=new GoogleAuthProvider();
-async function restore(u){const d=(await getDoc(doc(db,"users",u.uid))).data();if(!d)return false;const x=JSON.parse(localStorage.getItem("aimx"+u.uid)||"{}"),old=S.goals||x.goals||[];S.avatar=d.photo||S.avatar||x.avatar;S.share=!!d.photo;S.user={n:d.name,p:d.phone,c:d.country,g:String(Math.max(0,["Male","Female","Other","Prefer not to say"].indexOf(d.gender)))};S.goals=d.goals.map(g=>({...old.find(o=>g.k!=null?o.k===g.k:o.t===g.t),...g}));S.v=2;return true}
+async function restore(u){const d=(await getDoc(doc(db,"users",u.uid))).data();if(!d)return false;const x=JSON.parse(localStorage.getItem("aimx"+u.uid)||"{}"),old=S.goals||x.goals||[];S.avatar=d.photo||S.avatar||x.avatar;S.tasks=S.tasks||x.tasks;S.share=!!d.photo;S.user={n:d.name,p:d.phone,c:d.country,g:String(Math.max(0,["Male","Female","Other","Prefer not to say"].indexOf(d.gender)))};S.goals=d.goals.map(g=>({...old.find(o=>g.k!=null?o.k===g.k:o.t===g.t),...g}));S.v=2;return true}
 onAuthStateChanged(auth,()=>{if(S.user)draw()});
 window.cloud={
 signed(){return !!auth.currentUser&&!auth.currentUser.isAnonymous},
-async out(){clearTimeout(timer);if(!navigator.onLine)throw new Error("offline");const u=auth.currentUser;if(S.user)await write(S,u);try{localStorage.setItem("aimx"+u.uid,JSON.stringify({avatar:S.avatar,goals:S.goals}))}catch(e){}await signOut(auth)},
+async out(){clearTimeout(timer);if(!navigator.onLine)throw new Error("offline");const u=auth.currentUser;if(S.user)await write(S,u);try{localStorage.setItem("aimx"+u.uid,JSON.stringify({avatar:S.avatar,goals:S.goals,tasks:S.tasks}))}catch(e){}await signOut(auth)},
 async google(){clearTimeout(timer);const c=auth.currentUser;if(c&&!c.isAnonymous){const ok=S.user?true:await restore(c);save();return ok}
 let u;if(c&&S.user){try{u=(await linkWithPopup(c,G)).user}catch(e){if(e.code!="auth/credential-already-in-use")throw e;await deleteDoc(doc(db,"users",c.uid));u=(await signInWithCredential(auth,GoogleAuthProvider.credentialFromError(e))).user;await restore(u)}}else{u=(await signInWithPopup(auth,G)).user;if(!await restore(u))return !!S.user}
 save();return true},
