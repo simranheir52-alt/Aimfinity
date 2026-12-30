@@ -117,10 +117,10 @@ h+=page(t)+'<nav>'+[["🏠",0],["📋",1],["✅",5],["📊",2],["🏆",3],["👤
 }
 $("app").innerHTML=h}
 function setLang(l){S.lang=l;save();draw()}
-function join(){
+async function join(){
 const n=$("n").value.trim(),p=$("p").value.trim(),c=$("c").value.trim(),g=$("g").value;
 if(!n||!c||!g||!okPhone(p)||!$("ok").checked){$("m").textContent=T[S.lang].bad;return}
-S.user={n,p,c,g};S.photoOk=true;S.goals=V.map((v,k)=>({k,v}));S.v=2;tab=0;save();draw()}
+if(!await claimPhone(p))return;S.user={n,p,c,g};S.photoOk=true;S.goals=V.map((v,k)=>({k,v}));S.v=2;tab=0;save();draw()}
 function move(i,el){S.goals[i].v=+el.value;$("v"+i).textContent=el.value+"%";cheer(S.goals[i]);save()}
 const face=()=>S.avatar?`<img src="${S.avatar}" alt="" class="face">`:`<div class="face">👤</div>`;
 function avatar(el){const f=el.files[0];if(!f)return;const im=new Image();im.onload=()=>{const n=Math.min(im.width,im.height),c=document.createElement("canvas");c.width=c.height=320;c.getContext("2d").drawImage(im,(im.width-n)/2,(im.height-n)/2,n,n,0,0,320,320);S.avatar=c.toDataURL("image/jpeg",.8);S.share=!!(S.photoOk||S.share);URL.revokeObjectURL(im.src);save();draw()};im.src=URL.createObjectURL(f)}
@@ -131,8 +131,11 @@ el.style.borderColor=d.length==8&&!ok?"#ff6b6b":"";const g=S.goals[i];g.date=ok?
 function monthly(g){const left=(g.need||0)-(g.have||0);if(!g.date||left<=0)return"";const m=Math.max(1,Math.ceil((new Date(g.date)-Date.now())/2629800000));return T[S.lang].pm+": "+Math.ceil(left/m).toLocaleString("en-IN")}
 function photo(i,el){const f=el.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,480/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.goals[i].img=c.toDataURL("image/jpeg",.7);URL.revokeObjectURL(im.src);save();draw()};im.src=URL.createObjectURL(f)}
 const say=x=>{const m=$("m");if(m)m.textContent=x;else alert(x)};
+const TAKEN={pa:"ਇਹ ਨੰਬਰ ਪਹਿਲਾਂ ਹੀ registered ਹੈ। Google ਨਾਲ Sign in ਕਰੋ।",hi:"यह नंबर पहले से registered है। Google से Sign in करें।",en:"This number is already registered. Please sign in with Google."};
+const phoneKey=p=>String(p||"").replace(/\D/g,"").slice(-10);
+async function claimPhone(p){try{await window.cloud.claim(phoneKey(p));return true}catch(e){say(e.code=="permission-denied"?TAKEN[S.lang]||TAKEN.en:T[S.lang].fail);return false}}
 const okPhone=p=>String(p||"").replace(/\D/g,"").length>=7;
-function setPhone(){const p=$("p").value.trim();if(!okPhone(p)){$("m").textContent=T[S.lang].bad;return}S.user.p=p;save();draw()}
+async function setPhone(){const p=$("p").value.trim();if(!okPhone(p)){$("m").textContent=T[S.lang].bad;return}if(!await claimPhone(p))return;S.user.p=p;save();draw()}
 let leaving=false;
 async function signOutNow(){if(!leaving){leaving=true;draw();return}leaving=false;try{await window.cloud.out()}catch(e){draw();say(T[S.lang].fail);return}S={lang:S.lang,user:null,goals:null};tab=0;save();draw()}
 async function backup(){const t=T[S.lang];try{const r=await window.cloud.google();draw();say(r?t.bkok:t.nobk)}catch(e){console.error(e);say(t.fail)}}
@@ -146,24 +149,26 @@ upgrade();draw();
 import{initializeAppCheck,ReCaptchaEnterpriseProvider}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInAnonymously,deleteUser,GoogleAuthProvider,linkWithPopup,signInWithPopup,signInWithCredential,reauthenticateWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,doc,setDoc,deleteDoc,serverTimestamp,getDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,doc,setDoc,deleteDoc,serverTimestamp,getDoc,writeBatch}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyC3idjuEEf0VkvMV37HAR0XqTdFMsaKNDg",authDomain:"aimfinity-e55d8.firebaseapp.com",projectId:"aimfinity-e55d8",storageBucket:"aimfinity-e55d8.firebasestorage.app",messagingSenderId:"908818877968",appId:"1:908818877968:web:5d3192bc86d41dd0dfc495"});
 initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider("6Lf8JlEuAAAAAOPQOR86AhxKN8an1yps8Ay6T-5v"),isTokenAutoRefreshEnabled:true});
 const auth=getAuth(app),db=getFirestore(app);
 const user=async()=>{await auth.authStateReady();return auth.currentUser||(await signInAnonymously(auth)).user};
-let timer;
-const write=(S,u)=>setDoc(doc(db,"users",u.uid),{name:S.user.n,phone:S.user.p,country:S.user.c,gender:["Male","Female","Other","Prefer not to say"][S.user.g],language:S.lang,goals:S.goals.map(({need,have,date,img,cheered,...g})=>g),...(S.share&&S.avatar?{photo:S.avatar}:{}),updatedAt:serverTimestamp()});
+let timer,warned;
+const write=(S,u)=>{const k=phoneKey(S.user.p),b=writeBatch(db);if(k.length>=7)b.set(doc(db,"phones",k),{uid:u.uid});b.set(doc(db,"users",u.uid),{phoneKey:k,name:S.user.n,phone:String(S.user.p).replace(/\D/g,""),country:S.user.c,gender:["Male","Female","Other","Prefer not to say"][S.user.g],language:S.lang,goals:S.goals.map(({need,have,date,img,cheered,...g})=>g),...(S.share&&S.avatar?{photo:S.avatar}:{}),updatedAt:serverTimestamp()});return b.commit()};
 const G=new GoogleAuthProvider();
 async function restore(u){const d=(await getDoc(doc(db,"users",u.uid))).data();if(!d)return false;const x=JSON.parse(localStorage.getItem("aimx"+u.uid)||"{}"),old=S.goals||x.goals||[];S.avatar=d.photo||S.avatar||x.avatar;S.tasks=S.tasks||x.tasks;S.share=!!d.photo;S.user={n:d.name,p:d.phone,c:d.country,g:String(Math.max(0,["Male","Female","Other","Prefer not to say"].indexOf(d.gender)))};S.goals=d.goals.map(g=>({...old.find(o=>g.k!=null?o.k===g.k:o.t===g.t),...g}));S.v=2;return true}
 onAuthStateChanged(auth,()=>{if(S.user)draw()});
+const release=async()=>{const k=phoneKey(S.user&&S.user.p);if(k)try{await deleteDoc(doc(db,"phones",k))}catch(e){}};
 window.cloud={
+async claim(k){if(!navigator.onLine)throw new Error("offline");const u=await user();await setDoc(doc(db,"phones",k),{uid:u.uid})},
 signed(){return !!auth.currentUser&&!auth.currentUser.isAnonymous},
 async out(){clearTimeout(timer);if(!navigator.onLine)throw new Error("offline");const u=auth.currentUser;if(S.user)await write(S,u);try{localStorage.setItem("aimx"+u.uid,JSON.stringify({avatar:S.avatar,goals:S.goals,tasks:S.tasks}))}catch(e){}await signOut(auth)},
 async google(){clearTimeout(timer);const c=auth.currentUser;if(c&&!c.isAnonymous){const ok=S.user?true:await restore(c);save();return ok}
-let u;if(c&&S.user){try{u=(await linkWithPopup(c,G)).user}catch(e){if(e.code!="auth/credential-already-in-use")throw e;await deleteDoc(doc(db,"users",c.uid));u=(await signInWithCredential(auth,GoogleAuthProvider.credentialFromError(e))).user;await restore(u)}}else{u=(await signInWithPopup(auth,G)).user;if(!await restore(u))return !!S.user}
+let u;if(c&&S.user){try{u=(await linkWithPopup(c,G)).user}catch(e){if(e.code!="auth/credential-already-in-use")throw e;await release();await deleteDoc(doc(db,"users",c.uid));u=(await signInWithCredential(auth,GoogleAuthProvider.credentialFromError(e))).user;await restore(u)}}else{u=(await signInWithPopup(auth,G)).user;if(!await restore(u))return !!S.user}
 save();return true},
-push(S){clearTimeout(timer);if(!S.user)return;timer=setTimeout(async()=>{try{await write(S,await user())}catch(e){console.error(e)}},800)},
-async remove(){clearTimeout(timer);if(!navigator.onLine)throw new Error("offline");const u=await user();if(!u.isAnonymous)await reauthenticateWithPopup(u,G);await deleteDoc(doc(db,"users",u.uid));await deleteUser(u)}};
+push(S){clearTimeout(timer);if(!S.user)return;timer=setTimeout(async()=>{try{await write(S,await user())}catch(e){console.error(e);if(e.code=="permission-denied"&&!warned){warned=true;say(TAKEN[S.lang]||TAKEN.en)}}},800)},
+async remove(){clearTimeout(timer);if(!navigator.onLine)throw new Error("offline");const u=await user();if(!u.isAnonymous)await reauthenticateWithPopup(u,G);await release();await deleteDoc(doc(db,"users",u.uid));await deleteUser(u)}};
 window.cloud.push(S);
 </script>
 </body></html>
